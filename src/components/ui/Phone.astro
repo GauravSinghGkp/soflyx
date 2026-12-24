@@ -1,0 +1,23 @@
+---
+/** An app screenshot in a plain phone outline. */
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+
+interface Props {
+  image: ImageMetadata;
+  alt: string;
+  sizes: string;
+  class?: string;
+}
+const { image, alt, sizes, class: className } = Astro.props;
+---
+
+<div class:list={['overflow-hidden rounded-[2rem] bg-ink p-1.5', className]}>
+  <Image
+    src={image}
+    alt={alt}
+    widths={[240, 360, 480, 720]}
+    sizes={sizes}
+    class="block h-auto w-full rounded-[1.65rem]"
+  />
+</div>

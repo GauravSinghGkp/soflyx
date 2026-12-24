@@ -1,0 +1,285 @@
+---
+/**
+ * A small working copy of how PaisaNote notes an expense: pick a category,
+ * type an amount, save. It runs in the page only; nothing is stored or sent.
+ */
+import { Bus, Delete, ReceiptText, ShoppingBasket, Utensils } from '@lucide/astro';
+import { rupees } from '../../utils/rupees';
+
+const categories = [
+  { id: 'food', label: 'Food', name: 'Food & Dining', Icon: Utensils },
+  { id: 'travel', label: 'Travel', name: 'Transportation', Icon: Bus },
+  { id: 'groceries', label: 'Groceries', name: 'Groceries', Icon: ShoppingBasket },
+  { id: 'bills', label: 'Bills', name: 'Bills & Utilities', Icon: ReceiptText },
+];
+const records = [
+  { category: 'travel', amount: 110 },
+  { category: 'food', amount: 240 },
+  { category: 'groceries', amount: 690 },
+  { category: 'bills', amount: 299 },
+];
+const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '00', '0'];
+
+const spent = 34965;
+const budget = 45000;
+const find = (id: string) => categories.find((category) => category.id === id)!;
+---
+
+<div class="rounded-panel bg-mist p-4 sm:p-6" data-expense-demo data-spent={spent} data-budget={budget}>
+  <div class="grid gap-4 sm:grid-cols-[17rem_1fr] sm:gap-6">
+    <form data-entry aria-label="Note an expense">
+      <fieldset>
+        <legend class="sr-only">Category</legend>
+        <div class="grid grid-cols-4 gap-1.5">
+          {
+            categories.map(({ id, label, Icon }, index) => (
+              <label class="cursor-pointer">
+                <input type="radio" name="category" value={id} checked={index === 0} class="peer sr-only" />
+                <span class="flex flex-col items-center gap-1 rounded-control py-2 text-[0.8125rem] leading-tight font-medium text-muted transition-colors peer-checked:bg-mint peer-checked:text-emerald-dark peer-focus-visible:outline-3 peer-focus-visible:outline-emerald hover:text-ink">
+                  <Icon class="size-5" stroke-width={1.75} />
+                  {label}
+                </span>
+              </label>
+            ))
+          }
+        </div>
+      </fieldset>
+
+      <output
+        class="block py-3 text-right text-[2.75rem] leading-tight font-semibold tabular-nums font-stretch-[108%]"
+        aria-label="Amount"
+        data-amount>₹0</output
+      >
+
+      <div class="grid grid-cols-3 gap-1.5" role="group" aria-label="Keypad">
+        {
+          keys.map((key) => (
+            <button type="button" class="key" data-key={key}>
+              {key}
+            </button>
+          ))
+        }
+        <button type="button" class="key" data-key="back" aria-label="Delete last digit">
+          <Delete class="mx-auto size-5" stroke-width={1.75} />
+        </button>
+      </div>
+
+      <button
+        type="submit"
+        class="mt-1.5 min-h-12 w-full rounded-control bg-emerald font-semibold text-white transition-colors hover:bg-emerald-dark data-pressed:bg-emerald-dark"
+        data-save>Save expense</button
+      >
+    </form>
+
+    <!-- The sheet with a folded corner is PaisaNote's icon -->
+    <div class="note relative flex flex-col px-5 pt-5 pb-2 sm:px-6 sm:pt-6">
+      <p class="text-base text-muted">Spent this month</p>
+      <p class="text-3xl leading-tight font-semibold tabular-nums font-stretch-[108%]" data-total>
+        {rupees(spent)}
+      </p>
+      <div class="mt-3 h-1.5 overflow-hidden rounded-full bg-mint" aria-hidden="true">
+        <div class="bar h-full rounded-full bg-emerald" style={`width:${(spent / budget) * 100}%`} data-bar></div>
+      </div>
+      <p class="mt-2 text-base text-muted tabular-nums" data-left>{rupees(budget - spent)} left in your budget</p>
+
+      <div class="mt-4 overflow-hidden border-t border-line">
+        <ul data-records>
+          {
+            records.map(({ category, amount }) => {
+              const { name, Icon } = find(category);
+              return (
+                <li class="record">
+                  <Icon class="size-5 shrink-0 text-emerald" stroke-width={1.75} />
+                  <span class="min-w-0 grow truncate">{name}</span>
+                  <span class="font-semibold tabular-nums">{rupees(amount)}</span>
+                </li>
+              );
+            })
+          }
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  {/* Copied into the list when an expense is saved */}
+  {
+    categories.map(({ id, name, Icon }) => (
+      <template data-record={id}>
+        <li class="record">
+          <Icon class="size-5 shrink-0 text-emerald" stroke-width={1.75} />
+          <span class="min-w-0 grow truncate">{name}</span>
+          <span class="font-semibold tabular-nums" data-value />
+        </li>
+      </template>
+    ))
+  }
+  <p class="sr-only" role="status" data-status></p>
+</div>
+<p class="mt-3 px-1 text-base text-muted">
+  Try it: this is how PaisaNote notes an expense. The demo doesn’t save or send anything.
+</p>
+
+<style>
+  @reference '../../styles/global.css';
+
+  .key {
+    @apply min-h-12 rounded-control bg-white text-xl font-medium tabular-nums transition-colors;
+  }
+
+  .key:hover,
+  .key[data-pressed] {
+    @apply bg-mint;
+  }
+
+  .note {
+    --fold: 2.25rem;
+    border-radius: 1rem;
+    background: linear-gradient(225deg, transparent calc(var(--fold) * 0.7071), white 0);
+  }
+
+  .note::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: var(--fold);
+    height: var(--fold);
+    border-bottom-left-radius: 0.5rem;
+    background: linear-gradient(225deg, transparent 50%, #a9d3c3 0);
+  }
+
+  .record {
+    @apply flex h-13 items-center gap-3 border-b border-line last:border-0;
+  }
+
+  .bar {
+    transition: width 500ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bar {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  import { rupees } from '../../utils/rupees';
+
+  const demo = document.querySelector<HTMLElement>('[data-expense-demo]')!;
+  const get = <T extends HTMLElement>(selector: string) => demo.querySelector<T>(selector)!;
+
+  const entry = get<HTMLFormElement>('[data-entry]');
+  const amountOut = get('[data-amount]');
+  const list = get('[data-records]');
+  const status = get('[data-status]');
+  const saveButton = get('[data-save]');
+
+  const budget = Number(demo.dataset.budget);
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  let spent = Number(demo.dataset.spent);
+  let digits = '';
+
+  const showAmount = () => (amountOut.textContent = rupees(Number(digits)));
+
+  function press(key: string) {
+    if (key === 'back') digits = digits.slice(0, -1);
+    else digits = (digits + key).replace(/^0+/, '').slice(0, 6);
+    showAmount();
+  }
+
+  function save() {
+    const amount = Number(digits);
+    if (!amount) return false;
+
+    const category = new FormData(entry).get('category');
+    const row = get<HTMLTemplateElement>(`template[data-record="${category}"]`).content.cloneNode(true) as DocumentFragment;
+    row.querySelector('[data-value]')!.textContent = rupees(amount);
+    list.prepend(row);
+    const added = list.firstElementChild as HTMLElement;
+
+    if (!calm) {
+      const height = added.offsetHeight;
+      list.animate({ transform: [`translateY(-${height}px)`, 'none'] }, { duration: 350, easing: 'cubic-bezier(.2,.7,.2,1)' });
+      added.animate({ backgroundColor: ['#dcefe7', '#dcefe7', 'transparent'] }, { duration: 1600 });
+    }
+    list.lastElementChild!.remove();
+
+    spent += amount;
+    const left = budget - spent;
+    get('[data-total]').textContent = rupees(spent);
+    get('[data-left]').textContent =
+      left >= 0 ? `${rupees(left)} left in your budget` : `${rupees(-left)} over your budget`;
+    get('[data-bar]').style.width = `${Math.min(100, (spent / budget) * 100)}%`;
+    digits = '';
+    showAmount();
+    return true;
+  }
+
+  // One short run on first view shows that the demo works. Any touch or key stops it.
+  let playing = false;
+  const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+  async function flash(element: HTMLElement) {
+    element.toggleAttribute('data-pressed', true);
+    await wait(130);
+    element.removeAttribute('data-pressed');
+  }
+
+  async function play() {
+    playing = true;
+    await wait(700);
+    for (const key of ['1', '2', '0']) {
+      if (!playing) return;
+      press(key);
+      await flash(get(`[data-key="${key}"]`));
+      await wait(190);
+    }
+    await wait(350);
+    if (!playing) return;
+    playing = false;
+    flash(saveButton);
+    save();
+  }
+
+  function stop() {
+    if (!playing) return;
+    playing = false;
+    digits = '';
+    showAmount();
+  }
+
+  demo.addEventListener('pointerdown', stop, true);
+  demo.addEventListener('keydown', stop, true);
+
+  entry.addEventListener('click', (event) => {
+    const key = (event.target as Element).closest<HTMLElement>('[data-key]');
+    if (key) press(key.dataset.key!);
+  });
+
+  entry.addEventListener('keydown', (event) => {
+    if (/^\d$/.test(event.key)) press(event.key);
+    else if (event.key === 'Backspace') press('back');
+  });
+
+  entry.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const amount = amountOut.textContent;
+    status.textContent = save()
+      ? `${amount} saved. ${get('[data-total]').textContent} spent this month.`
+      : 'Type an amount first.';
+  });
+
+  if (!calm) {
+    const seen = new IntersectionObserver(
+      ([item]) => {
+        if (!item.isIntersecting) return;
+        seen.disconnect();
+        play();
+      },
+      { threshold: 0.6 },
+    );
+    seen.observe(entry);
+  }
+</script>

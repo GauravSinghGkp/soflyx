@@ -1,0 +1,63 @@
+---
+import { addressLine, business, emailHref, phoneHref } from '../../config/business';
+import { footerNav } from '../../config/navigation';
+import Address from '../ui/Address.astro';
+import Logo from '../ui/Logo.astro';
+
+const showAddress = addressLine || import.meta.env.DEV;
+---
+
+<footer class="bg-deep text-white/80 [&_:focus-visible]:outline-white">
+  <div class="wrap grid gap-12 py-16 sm:grid-cols-2 lg:grid-cols-[1.2fr_1fr_1.3fr] lg:gap-10 lg:py-20">
+    <div>
+      <a href="/" class="inline-flex text-white" aria-label="Soflyx home"><Logo /></a>
+      <p class="mt-5 max-w-[24ch]">{business.tagline}</p>
+    </div>
+
+    <nav aria-label="Footer" class="grid grid-cols-2 gap-8">
+      {
+        footerNav.map(({ title, links }) => (
+          <div>
+            <p class="text-white/65">{title}</p>
+            <ul class="mt-3 space-y-3">
+              {links.map(({ label, href }) => (
+                <li>
+                  <a href={href} class="text-white underline-offset-4 hover:underline">
+                    {label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </nav>
+
+    <dl class="grid grid-cols-[auto_1fr] content-start gap-x-6 gap-y-3 sm:max-lg:col-span-2">
+      <dt class="text-white/65">Business</dt>
+      <dd class="text-white">{business.legalName}</dd>
+      <dt class="text-white/65">Email</dt>
+      <dd>
+        <a href={emailHref} class="text-white underline-offset-4 hover:underline">{business.email}</a>
+      </dd>
+      <dt class="text-white/65">Phone</dt>
+      <dd>
+        <a href={phoneHref} class="text-white underline-offset-4 hover:underline">{business.phone}</a>
+      </dd>
+      {
+        showAddress && (
+          <>
+            <dt class="text-white/65">Address</dt>
+            <dd class="max-w-[36ch] text-white">
+              <Address />
+            </dd>
+          </>
+        )
+      }
+    </dl>
+  </div>
+
+  <div class="wrap">
+    <p class="border-t border-white/15 py-6 text-base">© 2026 Soflyx. All rights reserved.</p>
+  </div>
+</footer>

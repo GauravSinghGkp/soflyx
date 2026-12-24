@@ -1,0 +1,91 @@
+---
+import '../styles/global.css';
+import fontUrl from '../assets/fonts/anek-latin.woff2?url';
+import Footer from '../components/layout/Footer.astro';
+import Header from '../components/layout/Header.astro';
+import { addressLine, business } from '../config/business';
+import { dexto, paisaNote } from '../data/apps';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Extra structured data for this page */
+  schema?: Record<string, unknown>[];
+  noindex?: boolean;
+}
+const { title, description, schema = [], noindex = false } = Astro.props;
+
+const canonical = new URL(Astro.url.pathname.replace(/\/?$/, '/'), Astro.site);
+const image = new URL('/og-image.png', Astro.site);
+
+const { street, city, state, pin } = business.address;
+const organization = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: business.legalName,
+  legalName: business.legalName,
+  description: business.description,
+  url: `${business.url}/`,
+  logo: `${business.url}/logo.png`,
+  email: business.email,
+  telephone: business.phone,
+  brand: [
+    { '@type': 'Brand', name: dexto.name, url: dexto.url },
+    { '@type': 'Brand', name: paisaNote.name, url: paisaNote.playUrl },
+  ],
+  ...(addressLine && {
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: street,
+      addressLocality: city,
+      addressRegion: state,
+      postalCode: pin,
+      addressCountry: 'IN',
+    },
+  }),
+};
+const structuredData = [organization, ...schema];
+---
+
+<!doctype html>
+<html lang="en-IN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+
+    <link rel="preload" href={fontUrl} as="font" type="font/woff2" crossorigin />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#ffffff" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={business.legalName} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Soflyx, the company behind Dexto and PaisaNote" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+  </head>
+  <body>
+    <a
+      href="#main"
+      class="absolute top-3 left-3 z-30 -translate-y-20 rounded-control bg-emerald px-4 py-2 font-semibold text-white focus:translate-y-0"
+    >
+      Skip to content
+    </a>
+    <Header />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>

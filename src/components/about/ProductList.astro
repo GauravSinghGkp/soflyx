@@ -1,0 +1,28 @@
+---
+/** Soflyx's products, one line each. */
+import { dexto, paisaNote } from '../../data/apps';
+import AppIcon from '../ui/AppIcon.astro';
+
+const products = [
+  { app: dexto, text: 'Runs orders, invoices, dues and stock for distribution businesses, on the web and on the phone.' },
+  { app: paisaNote, text: 'Notes daily expenses and budgets on your phone, offline and without a login.' },
+];
+---
+
+<ul>
+  {
+    products.map(({ app, text }) => (
+      <li class="flex gap-5 border-t border-line py-7 sm:gap-7">
+        <AppIcon app={app} size={64} />
+        <div>
+          <h3>
+            <a href={`/apps/#${app.id}`} class="underline-offset-4 hover:underline">
+              {app.name}
+            </a>
+          </h3>
+          <p class="mt-1 max-w-[52ch] text-muted">{text}</p>
+        </div>
+      </li>
+    ))
+  }
+</ul>

@@ -1,0 +1,17 @@
+---
+import BusinessDetails from '../contact/BusinessDetails.astro';
+import ContactForm from '../contact/ContactForm.astro';
+---
+
+<section id="contact" class="border-t border-line">
+  <div class="wrap grid gap-12 py-20 lg:grid-cols-2 lg:gap-20 lg:py-28">
+    <div>
+      <h2>Contact Us</h2>
+      <p class="mt-4 mb-8 max-w-[44ch] text-muted">
+        Questions about Dexto, PaisaNote or Soflyx? Write to us, or call during business hours.
+      </p>
+      <BusinessDetails />
+    </div>
+    <ContactForm />
+  </div>
+</section>

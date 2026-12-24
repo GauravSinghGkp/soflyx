@@ -1,0 +1,69 @@
+---
+import { dexto, paisaNote } from '../../data/apps';
+import NextApps from '../apps/NextApps.astro';
+import Invoice from '../dexto/Invoice.astro';
+import AppIcon from '../ui/AppIcon.astro';
+import Button from '../ui/Button.astro';
+import Phone from '../ui/Phone.astro';
+
+const { screens } = paisaNote;
+---
+
+<section id="apps" class="border-t border-line">
+  <div class="wrap py-20 lg:py-28">
+    <h2>Featured apps</h2>
+
+    <article class="mt-10 overflow-hidden rounded-panel bg-dexto-tint lg:grid lg:grid-cols-[1fr_minmax(0,34rem)]">
+      <div class="p-7 sm:p-10 lg:py-14 lg:pr-12 lg:pl-14">
+        <div class="flex items-center gap-5">
+          <AppIcon app={dexto} size={76} />
+          <div>
+            <h3 class="text-[2.25rem] leading-none">{dexto.name}</h3>
+            <p class="mt-2 leading-snug font-medium text-dexto">{dexto.subtitle}</p>
+          </div>
+        </div>
+        <p class="mt-7 max-w-[50ch] text-muted">{dexto.summary}</p>
+        <ul class="mt-7 grid gap-x-8 sm:grid-cols-2">
+          {
+            dexto.features.map(({ title }) => (
+              <li class="border-t border-dexto/20 py-2.5 leading-snug font-medium">{title}</li>
+            ))
+          }
+        </ul>
+        <div class="mt-7 flex flex-wrap items-center gap-x-6 gap-y-4">
+          <Button href={dexto.url} variant="dexto">Visit dexto.in</Button>
+          <a href="/apps/#dexto" class="link font-medium text-dexto hover:text-dexto-dark">See what Dexto does</a>
+        </div>
+      </div>
+
+      <div class="flex flex-col justify-end px-4 pt-2 sm:px-10 lg:pt-14 lg:pr-14 lg:pl-0">
+        <p class="mb-4 text-base text-dexto-dark">The invoice for the order at the top of this page</p>
+        <Invoice />
+      </div>
+    </article>
+
+    <div class="mt-6 grid gap-6 lg:grid-cols-[1fr_22rem]">
+      <article class="overflow-hidden rounded-panel bg-mint md:grid md:grid-cols-[1fr_minmax(0,23rem)]">
+        <div class="p-7 sm:p-10 md:pr-4 lg:py-14 lg:pl-14">
+          <AppIcon app={paisaNote} size={64} />
+          <h3 class="mt-6 text-[1.75rem]">{paisaNote.name}</h3>
+          <p class="mt-1 font-medium text-emerald-dark">{paisaNote.subtitle}</p>
+          <p class="mt-4 max-w-[44ch] text-muted">{paisaNote.summary}</p>
+          <div class="mt-7 flex flex-wrap items-center gap-x-6 gap-y-4">
+            <Button href={paisaNote.playUrl}>Get it on Google Play</Button>
+            <a href="/apps/#paisanote" class="link font-medium">See the app</a>
+          </div>
+          <p class="mt-4 text-base text-muted">Free, with ads.</p>
+        </div>
+
+        {/* The phones run off the bottom of the card */}
+        <div class="relative mx-auto h-92 w-full max-w-92 md:h-auto md:min-h-112">
+          <Phone {...screens.budgets} sizes="216px" class="absolute top-20 left-0 w-54" />
+          <Phone {...screens.records} sizes="240px" class="absolute top-4 right-2 w-60 ring-6 ring-mint md:top-12 md:right-6" />
+        </div>
+      </article>
+
+      <NextApps />
+    </div>
+  </div>
+</section>

@@ -1,0 +1,71 @@
+---
+import OrderDemo from '../dexto/OrderDemo.astro';
+import Button from '../ui/Button.astro';
+---
+
+<section class="hero">
+  <div class="text">
+    <h1>Practical Android and web apps for business and everyday life.</h1>
+    <p class="mt-6 max-w-[44ch] text-xl leading-normal text-muted">
+      Soflyx is the company behind Dexto and PaisaNote. Dexto runs orders, stock and payments for distributors. PaisaNote
+      makes it easy to keep track of everyday spending.
+    </p>
+    <div class="mt-8 flex flex-wrap gap-3">
+      <Button href="/apps/">Explore Apps</Button>
+      <Button href="/contact/" variant="secondary">Contact Us</Button>
+    </div>
+  </div>
+
+  <div class="stage">
+    <OrderDemo />
+    <p class="caption">
+      This is Dexto, with made-up shops and prices. Place an order on the phone and watch it reach the office.
+    </p>
+  </div>
+</section>
+
+<style>
+  @reference '../../styles/global.css';
+
+  .text {
+    @apply wrap pt-10 pb-12 sm:pt-16;
+  }
+
+  .stage {
+    @apply wrap max-w-none bg-mint py-10 sm:py-12;
+  }
+
+  .caption {
+    @apply mt-6 max-w-[50ch] text-base text-emerald-dark;
+  }
+
+  /* Text and demo side by side. The outer columns match .wrap, so the text
+     lines up with the rest of the page while the green runs to the edge. */
+  @media (width >= 80rem) {
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(2rem, 1fr) minmax(0, 32.5rem) 3.5rem minmax(0, 40rem) minmax(0, 1fr);
+      align-items: center;
+    }
+
+    .text {
+      grid-column: 2;
+      padding: 3rem 0;
+    }
+
+    .text h1 {
+      font-size: clamp(3.5rem, 4.45vw, 4rem);
+    }
+
+    .stage {
+      grid-column: 4 / -1;
+      padding: 2.5rem 0;
+      /* The green starts under the middle of the phone. */
+      background: linear-gradient(to right, transparent 8.5rem, var(--color-mint) 8.5rem);
+    }
+
+    .caption {
+      margin: 0.25rem 2rem 0 18.25rem;
+    }
+  }
+</style>

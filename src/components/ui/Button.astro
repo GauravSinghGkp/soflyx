@@ -1,0 +1,23 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+type Props = HTMLAttributes<'a'> & { variant?: 'primary' | 'secondary' | 'dexto' };
+const { variant = 'primary', class: className, ...rest } = Astro.props;
+
+const styles = {
+  primary: 'bg-emerald text-white hover:bg-emerald-dark',
+  secondary: 'bg-white text-ink ring-1 ring-inset ring-ink/25 hover:ring-ink',
+  dexto: 'bg-dexto text-white hover:bg-dexto-dark',
+};
+---
+
+<a
+  class:list={[
+    'inline-flex min-h-12 items-center justify-center rounded-control px-6 text-center font-semibold transition-colors',
+    styles[variant],
+    className,
+  ]}
+  {...rest}
+>
+  <slot />
+</a>

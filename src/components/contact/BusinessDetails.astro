@@ -1,0 +1,52 @@
+---
+/** The business details as text, for people and for verification teams. */
+import { addressLine, business, emailHref, phoneHref } from '../../config/business';
+import Address from '../ui/Address.astro';
+
+const showAddress = addressLine || import.meta.env.DEV;
+---
+
+<dl class="details">
+  <div>
+    <dt>Legal Business Name</dt>
+    <dd>{business.legalName}</dd>
+  </div>
+  <div>
+    <dt>Email</dt>
+    <dd><a href={emailHref} class="link">{business.email}</a></dd>
+  </div>
+  <div>
+    <dt>Phone</dt>
+    <dd><a href={phoneHref} class="link">{business.phone}</a></dd>
+  </div>
+  {
+    showAddress && (
+      <div>
+        <dt>Business Address</dt>
+        <dd>
+          <Address />
+        </dd>
+      </div>
+    )
+  }
+  <div>
+    <dt>Business Hours</dt>
+    <dd>{business.hours}</dd>
+  </div>
+</dl>
+
+<style>
+  @reference '../../styles/global.css';
+
+  .details > div {
+    @apply border-t border-line py-4;
+  }
+
+  dt {
+    @apply text-base text-muted;
+  }
+
+  dd {
+    @apply max-w-[40ch] text-xl leading-snug font-medium;
+  }
+</style>

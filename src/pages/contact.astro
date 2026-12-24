@@ -1,0 +1,24 @@
+---
+import BusinessDetails from '../components/contact/BusinessDetails.astro';
+import ContactForm from '../components/contact/ContactForm.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Contact Us | Soflyx"
+  description="Contact Soflyx by email at support@soflyx.com or by phone, Monday to Saturday, 10:00 AM to 6:00 PM IST."
+>
+  <section class="wrap grid gap-12 pt-12 pb-20 sm:pt-16 lg:grid-cols-2 lg:gap-20 lg:pt-20 lg:pb-28">
+    <div>
+      <h1>Contact Us</h1>
+      <p class="mt-6 mb-10 max-w-[40ch] text-xl leading-normal text-muted">
+        Questions about Dexto, PaisaNote or Soflyx? Write to us, or call during business hours.
+      </p>
+      <BusinessDetails />
+      <p class="border-t border-line pt-4 text-base text-muted">
+        Writing about PaisaNote? Tell us your phone model and the app version, shown under About in the app’s menu.
+      </p>
+    </div>
+    <div class="lg:pt-4"><ContactForm /></div>
+  </section>
+</BaseLayout>

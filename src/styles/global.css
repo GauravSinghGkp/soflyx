@@ -1,0 +1,132 @@
+@import 'tailwindcss' source('../');
+
+/* Anek Latin by Ek Type (SIL Open Font License), cut down to the characters this site uses. */
+@font-face {
+  font-family: 'Anek Latin';
+  src: url('../assets/fonts/anek-latin.woff2') format('woff2');
+  font-weight: 400 700;
+  font-stretch: 100% 118%;
+  font-display: swap;
+}
+
+/* Arial at Anek's proportions, so text doesn't jump when the font arrives. */
+@font-face {
+  font-family: 'Anek Fallback';
+  src: local('Arial');
+  size-adjust: 94.2%;
+  ascent-override: 95.6%;
+  descent-override: 21.2%;
+  line-gap-override: 0%;
+}
+
+@theme {
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-ink: #14261f;
+  --color-muted: #4f6159;
+  --color-line: #d9e2de;
+  --color-mist: #f3f6f5;
+  --color-mint: #dcefe7;
+  --color-emerald: #047857;
+  --color-emerald-dark: #03614a;
+  --color-deep: #06352a;
+  --color-alert: #b42318;
+
+  /* Dexto's own colours, only for where Dexto is shown. */
+  --color-dexto: #3b5bdb;
+  --color-dexto-dark: #2f4ac8;
+  --color-dexto-tint: #eef2ff;
+  --color-good: #166534;
+  --color-good-tint: #dcfce7;
+  --color-warn: #92400e;
+  --color-warn-tint: #fef3c7;
+
+  --font-sans: 'Anek Latin', 'Anek Fallback', system-ui, sans-serif;
+
+  --radius-control: 0.625rem;
+  --radius-panel: 1.5rem;
+}
+
+@layer base {
+  html {
+    scroll-padding-top: 6rem;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-white font-sans text-ink antialiased;
+    font-size: 1.125rem;
+    line-height: 1.55;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-weight: 600;
+    font-stretch: 112%;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  h1 {
+    font-size: clamp(2.5rem, 1.35rem + 4.9vw, 4.5rem);
+    line-height: 1.03;
+    letter-spacing: -0.028em;
+  }
+
+  h2 {
+    font-size: clamp(1.875rem, 1.45rem + 1.8vw, 2.75rem);
+    line-height: 1.1;
+  }
+
+  h3 {
+    font-size: 1.375rem;
+    line-height: 1.25;
+    letter-spacing: -0.012em;
+  }
+
+  p,
+  li,
+  dd {
+    text-wrap: pretty;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-emerald);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background: var(--color-mint);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+}
+
+@utility wrap {
+  width: 100%;
+  max-width: 80rem;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+
+  @media (width >= 40rem) {
+    padding-inline: 2rem;
+  }
+}
+
+/* A link inside a sentence. */
+@utility link {
+  color: var(--color-emerald);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+
+  &:hover {
+    color: var(--color-emerald-dark);
+    text-decoration-thickness: 2px;
+  }
+}

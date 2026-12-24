@@ -1,0 +1,13 @@
+---
+/** The business address. While it is empty, only the dev server shows a reminder. */
+import { addressLine, business } from '../../config/business';
+---
+
+{addressLine}
+{
+  !addressLine && import.meta.env.DEV && (
+    <mark class="rounded bg-[#ffe58a] px-1 text-ink">
+      Address missing: add it in src/config/business.ts ({business.address.country})
+    </mark>
+  )
+}

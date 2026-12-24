@@ -1,0 +1,618 @@
+---
+/**
+ * A small working copy of Dexto. An order placed on the rep's phone travels to
+ * the office screen, where the list, the day's sales and the stock change.
+ * Everything is made up and stays in the page; nothing is stored or sent.
+ *
+ * Each order is also announced as a `dexto:order` event, which Invoice.astro
+ * listens for.
+ */
+import { Check, Minus, Plus, Store } from '@lucide/astro';
+import { Image } from 'astro:assets';
+import mark from '../../assets/apps/dexto/mark.png';
+import { rupees } from '../../utils/rupees';
+import { distributor, lowStock, products, shops, totalOf } from './sample';
+
+const today = { orders: 43, sales: 84260 };
+const waiting = [
+  { shop: 'Gupta General Store', number: 'ORD-2627-00431', total: 2212, confirmed: false },
+  { shop: 'Royal Provision', number: 'ORD-2627-00430', total: 4860, confirmed: true },
+  { shop: 'New Bharat Store', number: 'ORD-2627-00429', total: 1940, confirmed: true },
+];
+const cart = products.filter(({ quantity }) => quantity > 0);
+---
+
+<div class="demo" data-order-demo data-orders={today.orders} data-sales={today.sales}>
+  <div class="shop">
+    <p class="place">At the shop</p>
+    <div class="phone" data-phone>
+      <div class="relative flex grow flex-col overflow-hidden rounded-[1.875rem] bg-white">
+        <p class="pt-4 text-center text-[0.8125rem] font-medium text-muted">New order</p>
+        <div class="flex items-center gap-3 border-b border-line px-4 pt-2.5 pb-3.5">
+          <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-dexto-tint text-dexto">
+            <Store class="size-5" stroke-width={1.75} />
+          </span>
+          <div class="min-w-0">
+            <p class="truncate font-semibold" data-shop>{shops[0].name}</p>
+            <p class="text-[0.8125rem] text-muted" data-dues>Owes {rupees(shops[0].dues)}</p>
+          </div>
+        </div>
+
+        <ul class="flex grow flex-col px-4">
+          {
+            products.map(({ id, name, price, stock, quantity }) => (
+              <li
+                class="product"
+                data-product={id}
+                data-name={name}
+                data-price={price}
+                data-stock={stock}
+                data-quantity={quantity}
+                data-empty={quantity === 0}
+              >
+                <div class="min-w-0 grow">
+                  <p class="truncate font-semibold">{name}</p>
+                  <p class="text-[0.8125rem] text-muted">
+                    <span class="font-semibold text-dexto">{rupees(price)}</span>
+                    <span class="ml-1.5" data-left>
+                      {stock} left
+                    </span>
+                  </p>
+                </div>
+                <button type="button" class="step bg-dexto-tint text-dexto" data-step="-1" aria-label={`One less ${name}`}>
+                  <Minus class="size-4" stroke-width={2.25} />
+                </button>
+                <output class="w-6 text-center font-semibold tabular-nums" aria-label={`${name} in the order`} data-count>
+                  {quantity}
+                </output>
+                <button type="button" class="step bg-dexto text-white" data-step="1" aria-label={`Add ${name}`}>
+                  <Plus class="size-4" stroke-width={2.25} />
+                </button>
+              </li>
+            ))
+          }
+        </ul>
+
+        <div class="border-t border-line px-4 pt-3 pb-4">
+          <p class="flex items-baseline justify-between">
+            <span class="text-muted" data-lines>{cart.length} products</span>
+            <span class="text-xl font-semibold tabular-nums" data-total>{rupees(totalOf(cart))}</span>
+          </p>
+          <button type="button" class="action mt-2.5 bg-dexto text-white" data-place>Place order</button>
+        </div>
+
+        <div class="absolute inset-0 flex flex-col bg-white px-4 pt-6 pb-4 md:pt-7" data-done hidden>
+          <div class="placed">
+            <span><Check stroke-width={2.25} /></span>
+            <p class="text-lg font-semibold">Order placed</p>
+          </div>
+          <p class="text-center text-[0.8125rem] text-muted" data-number></p>
+          <ul class="mt-4 border-t border-line" data-done-lines></ul>
+          <p class="mt-4 rounded-control bg-dexto-tint px-3 py-2.5 text-[0.875rem]" data-done-dues></p>
+          <div class="mt-auto pt-3">
+            <p class="flex items-baseline justify-between">
+              <span class="text-muted">Total</span>
+              <span class="text-xl font-semibold tabular-nums" data-total></span>
+            </p>
+            <button type="button" class="action mt-2.5 bg-dexto text-white" data-next>Take another order</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="office">
+    <p class="place">At the office</p>
+    <div class="window">
+      <p class="address">app.dexto.in</p>
+      <div class="content">
+        <div class="flex items-center justify-between gap-4">
+          <span class="flex items-center gap-2">
+            <Image src={mark} alt="" width={28} densities={[1, 2]} />
+            <span class="text-base font-semibold">Dexto</span>
+          </span>
+          <span class="truncate text-muted">{distributor}</span>
+        </div>
+
+        <dl class="mt-3.5 grid grid-cols-3 divide-x divide-line border-y border-line">
+          <div class="figure">
+            <dt>Orders today</dt>
+            <dd data-orders>{today.orders}</dd>
+          </div>
+          <div class="figure">
+            <dt>Sales today</dt>
+            <dd data-sales>{rupees(today.sales)}</dd>
+          </div>
+          <div class="figure">
+            <dt>Low stock</dt>
+            <dd data-low>{products.filter(({ stock }) => stock <= lowStock).length}</dd>
+          </div>
+        </dl>
+
+        <p class="mt-4 text-base font-semibold">Orders to bill and deliver</p>
+        <div class="overflow-hidden">
+          <ul data-list>
+            {
+              waiting.map(({ shop, number, total, confirmed }) => (
+                <li class="order">
+                  <span class="min-w-0">
+                    <span class="block truncate font-semibold">{shop}</span>
+                    <span class="block text-[0.8125rem] text-muted">{number}</span>
+                  </span>
+                  <span class:list={['tag', confirmed ? 'bg-dexto-tint text-dexto' : 'bg-warn-tint text-warn']}>
+                    {confirmed ? 'To deliver' : 'To confirm'}
+                  </span>
+                  <span class="text-right font-semibold tabular-nums">{rupees(total)}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+
+        <p class="mt-3.5 mb-1.5 text-base font-semibold">Stock</p>
+        <ul class="space-y-1.5">
+          {
+            products.map(({ id, name, stock }) => (
+              <li class="stock" data-stock-of={id} data-low={stock <= lowStock}>
+                <span class="truncate">{name}</span>
+                <span class="h-1.5 overflow-hidden rounded-full bg-dexto-tint">
+                  <span class="bar" style={`width:${stock}%`} />
+                </span>
+                <span class="text-right tabular-nums" data-left>
+                  {stock} left
+                </span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <span class="finger" data-finger aria-hidden="true" hidden></span>
+  <p class="sr-only" role="status" data-status></p>
+
+  <template data-order-row>
+    <li class="order">
+      <span class="min-w-0">
+        <span class="block truncate font-semibold" data-shop></span>
+        <span class="block text-[0.8125rem] text-muted" data-number></span>
+      </span>
+      <span class="tag bg-warn-tint text-warn">To confirm</span>
+      <span class="text-right font-semibold tabular-nums" data-total></span>
+    </li>
+  </template>
+  <template data-done-line>
+    <li class="flex justify-between gap-3 border-b border-line py-2.5">
+      <span class="min-w-0 truncate" data-name></span>
+      <span class="font-medium tabular-nums" data-amount></span>
+    </li>
+  </template>
+  <template data-slip>
+    <div class="slip" aria-hidden="true">
+      <div class="slip-card">
+        <span class="truncate font-semibold" data-shop></span>
+        <span class="font-semibold text-dexto tabular-nums" data-total></span>
+      </div>
+    </div>
+  </template>
+</div>
+
+<style>
+  @reference '../../styles/global.css';
+
+  .demo {
+    @apply relative grid gap-6 text-[0.9375rem] leading-snug;
+  }
+
+  .place {
+    @apply mb-3 text-base font-medium text-emerald-dark;
+  }
+
+  .phone {
+    @apply relative z-1 mx-auto flex w-full max-w-88 grow flex-col rounded-[2.25rem] bg-ink p-1.5;
+    box-shadow: 0 1.75rem 3rem -1.25rem rgb(6 53 42 / 0.45);
+  }
+
+  .product {
+    @apply flex grow items-center gap-1 border-b border-line py-3 last:border-0;
+  }
+
+  .product[data-empty='true'] :is([data-step='-1'], [data-count]) {
+    @apply invisible;
+  }
+
+  .step {
+    @apply grid size-9 shrink-0 cursor-pointer place-items-center rounded-lg transition-transform disabled:cursor-default disabled:opacity-35;
+  }
+
+  .action {
+    @apply min-h-11 w-full cursor-pointer rounded-control font-semibold transition-transform disabled:cursor-default disabled:opacity-40;
+  }
+
+  .step:active,
+  .action:active,
+  [data-pressed] {
+    transform: scale(0.94);
+  }
+
+  .placed {
+    @apply mb-0.5 flex items-center justify-center gap-2.5;
+
+    span {
+      @apply grid size-8 place-items-center rounded-full bg-good-tint text-good;
+    }
+
+    svg {
+      @apply size-1/2;
+    }
+  }
+
+  .window {
+    @apply overflow-hidden rounded-2xl bg-white ring-1 ring-ink/10;
+  }
+
+  .address {
+    @apply border-b border-line bg-mist py-1.5 text-center text-[0.8125rem] text-muted;
+  }
+
+  .content {
+    @apply px-4 pt-4 pb-5 sm:px-5;
+  }
+
+  .figure {
+    @apply px-2.5 py-2.5 first:pl-0 sm:px-3;
+  }
+
+  .figure dt {
+    @apply text-[0.8125rem] text-muted;
+  }
+
+  .figure dd {
+    @apply mt-0.5 text-xl leading-tight font-semibold tabular-nums sm:text-[1.375rem];
+  }
+
+  .order {
+    @apply grid grid-cols-[minmax(0,1fr)_auto_minmax(3.25rem,auto)] items-center gap-2 border-b sm:gap-3 border-line py-2 last:border-0;
+  }
+
+  .tag {
+    @apply rounded-md px-2 py-0.5 text-[0.8125rem] font-medium whitespace-nowrap;
+  }
+
+  .stock {
+    @apply grid grid-cols-[7.5rem_minmax(0,1fr)_3.5rem] items-center gap-3 text-[0.875rem];
+  }
+
+  .bar {
+    @apply block h-full rounded-full bg-dexto;
+    transition:
+      width 700ms cubic-bezier(0.2, 0.7, 0.2, 1),
+      background-color 300ms;
+  }
+
+  .stock[data-low='true'] {
+    @apply text-warn;
+
+    .bar {
+      background: #d97706;
+    }
+  }
+
+  .slip {
+    @apply pointer-events-none absolute z-2;
+  }
+
+  .slip-card {
+    @apply flex items-center justify-between gap-4 rounded-control bg-white px-4 py-3 ring-1 ring-dexto/40;
+    box-shadow: 0 1rem 2rem -0.75rem rgb(6 53 42 / 0.4);
+  }
+
+  /* Where the rep's thumb is while the demo plays by itself. */
+  .finger {
+    @apply pointer-events-none absolute top-0 left-0 z-3 -mt-4 -ml-4 size-8 rounded-full border-2 border-white bg-ink/30;
+    transition: transform 420ms cubic-bezier(0.3, 0, 0.2, 1);
+  }
+
+  /* On phones the two screens stack, and a shorter demo keeps both in view. */
+  @media (width < 44rem) {
+    .address,
+    .product[data-product='rice'],
+    .stock[data-stock-of='rice'] {
+      display: none;
+    }
+  }
+
+  @media (width >= 44rem) {
+    .demo {
+      grid-template-columns: 17rem minmax(0, 1fr);
+      gap: 0;
+    }
+
+    .shop {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .placed {
+      @apply flex-col gap-3;
+
+      span {
+        @apply size-13;
+      }
+    }
+
+    /* The office window sits partly behind the phone, which is a little taller. */
+    .office {
+      margin-left: -1.75rem;
+      padding-bottom: 1.75rem;
+    }
+
+    .office .place {
+      margin-left: 3rem;
+    }
+
+    .content {
+      padding-left: 3rem;
+    }
+
+    .address {
+      padding-left: 1.75rem;
+    }
+  }
+
+  /* On wide screens the window runs off the right edge of the page. */
+  @media (width >= 80rem) {
+    .window {
+      border-radius: 1rem 0 0 1rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bar,
+    .step,
+    .action {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  import { rupees } from '../../utils/rupees';
+  import { lowStock, shops as sampleShops, totalOf, type Order } from './sample';
+
+  const demo = document.querySelector<HTMLElement>('[data-order-demo]')!;
+  const get = <T extends HTMLElement>(selector: string, within: ParentNode = demo) => within.querySelector<T>(selector)!;
+  const copy = (template: string) =>
+    get<HTMLTemplateElement>(`template[${template}]`).content.firstElementChild!.cloneNode(true) as HTMLElement;
+
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+  const phone = get('[data-phone]');
+  const rows = [...phone.querySelectorAll<HTMLElement>('[data-product]')];
+  const placeButton = get<HTMLButtonElement>('[data-place]');
+  const nextButton = get<HTMLButtonElement>('[data-next]');
+  const done = get('[data-done]');
+  const list = get('[data-list]');
+
+  const shops = sampleShops.map((shop) => ({ ...shop }));
+  let shop = 0;
+  let nextNumber = 432;
+  let orders = Number(demo.dataset.orders);
+  let sales = Number(demo.dataset.sales);
+
+  const cart = () =>
+    rows
+      .map(({ dataset }) => ({ name: dataset.name!, price: Number(dataset.price), quantity: Number(dataset.quantity) }))
+      .filter(({ quantity }) => quantity > 0);
+
+  function showCart() {
+    for (const row of rows) {
+      const { quantity, stock } = row.dataset;
+      row.dataset.empty = String(quantity === '0');
+      get('[data-count]', row).textContent = quantity!;
+      get('[data-left]', row).textContent = `${stock} left`;
+      get<HTMLButtonElement>('[data-step="1"]', row).disabled = Number(quantity) >= Number(stock);
+    }
+    const lines = cart();
+    get('[data-lines]').textContent = lines.length === 1 ? '1 product' : `${lines.length} products`;
+    get('[data-total]', phone).textContent = rupees(totalOf(lines));
+    placeButton.disabled = !lines.length;
+  }
+
+  function change(row: HTMLElement, step: number) {
+    const most = Number(row.dataset.stock);
+    row.dataset.quantity = String(Math.min(most, Math.max(0, Number(row.dataset.quantity) + step)));
+    showCart();
+  }
+
+  function countUp(element: HTMLElement, from: number, to: number, format: (value: number) => string = String) {
+    if (calm) return void (element.textContent = format(to));
+    const start = performance.now();
+    const frame = (now: number) => {
+      const progress = Math.min(1, (now - start) / 600);
+      element.textContent = format(Math.round(from + (to - from) * (1 - (1 - progress) ** 3)));
+      if (progress < 1) requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  }
+
+  /** The order leaves the phone as a slip and lands at the top of the office's list. */
+  async function send(order: Order) {
+    if (calm) return;
+    const slip = copy('data-slip');
+    get('[data-shop]', slip).textContent = order.shop;
+    get('[data-total]', slip).textContent = rupees(totalOf(order.lines));
+
+    const origin = demo.getBoundingClientRect();
+    const from = placeButton.parentElement!.getBoundingClientRect();
+    const to = list.getBoundingClientRect();
+    slip.style.left = `${from.left - origin.left}px`;
+    slip.style.top = `${from.top - origin.top}px`;
+    slip.style.width = `${from.width}px`;
+    demo.append(slip);
+
+    // Sideways and upwards run at different speeds, so the slip travels in a curve.
+    const duration = 850;
+    slip.animate(
+      { transform: ['none', `translateX(${to.left - from.left}px)`] },
+      { duration, easing: 'cubic-bezier(.6,0,.25,1)', fill: 'forwards' },
+    );
+    slip.firstElementChild!.animate(
+      { opacity: [0, 1, 1, 1, 0], offset: [0, 0.12, 0.5, 0.9, 1] },
+      { duration, fill: 'forwards' },
+    );
+    await slip.firstElementChild!.animate(
+      { transform: ['none', `translateY(${to.top - from.top}px)`] },
+      { duration, easing: 'cubic-bezier(.2,.6,.2,1)', fill: 'forwards' },
+    ).finished;
+    slip.remove();
+  }
+
+  /** The office gets the order. */
+  function receive(order: Order) {
+    const total = totalOf(order.lines);
+
+    const row = copy('data-order-row');
+    get('[data-shop]', row).textContent = order.shop;
+    get('[data-number]', row).textContent = order.number;
+    get('[data-total]', row).textContent = rupees(total);
+    list.prepend(row);
+    if (!calm) {
+      list.animate(
+        { transform: [`translateY(-${row.offsetHeight}px)`, 'none'] },
+        { duration: 350, easing: 'cubic-bezier(.2,.7,.2,1)' },
+      );
+      row.animate({ backgroundColor: ['#dfe6ff', '#dfe6ff', 'transparent'] }, { duration: 2200 });
+    }
+    list.lastElementChild!.remove();
+
+    countUp(get('dd[data-orders]'), orders, ++orders);
+    countUp(get('dd[data-sales]'), sales, (sales += total), rupees);
+
+    let low = 0;
+    for (const { dataset } of rows) {
+      const ordered = order.lines.find(({ name }) => name === dataset.name)?.quantity ?? 0;
+      const stock = Number(dataset.stock) - ordered;
+      dataset.stock = String(stock);
+      const shelf = get(`[data-stock-of="${dataset.product}"]`);
+      shelf.dataset.low = String(stock <= lowStock);
+      get('.bar', shelf).style.width = `${stock}%`;
+      get('[data-left]', shelf).textContent = `${stock} left`;
+      if (stock <= lowStock) low++;
+    }
+    get('dd[data-low]').textContent = String(low);
+
+    get('[data-status]').textContent =
+      `The office has the order from ${order.shop} for ${rupees(total)}. ${orders} orders and ${rupees(sales)} in sales today.`;
+    document.dispatchEvent(new CustomEvent('dexto:order', { detail: order }));
+  }
+
+  async function place() {
+    const lines = cart();
+    if (!lines.length) return;
+    const current = shops[shop];
+    const number = `2627-00${nextNumber++}`;
+    const order: Order = { number: `ORD-${number}`, invoice: `INV-${number}`, shop: current.name, dues: current.dues, lines };
+    current.dues += totalOf(lines);
+
+    get('[data-number]', done).textContent = order.number;
+    get('[data-total]', done).textContent = rupees(totalOf(lines));
+    get('[data-done-lines]').replaceChildren(
+      ...lines.map(({ name, price, quantity }) => {
+        const line = copy('data-done-line');
+        get('[data-name]', line).textContent = `${quantity} × ${name}`;
+        get('[data-amount]', line).textContent = rupees(price * quantity);
+        return line;
+      }),
+    );
+    get('[data-done-dues]').textContent = `${order.shop} now owes ${rupees(current.dues)}.`;
+    done.hidden = false;
+    if (!calm) done.animate({ opacity: [0, 1] }, { duration: 200 });
+
+    await send(order);
+    receive(order);
+  }
+
+  function takeAnother() {
+    shop = (shop + 1) % shops.length;
+    get('[data-shop]', phone).textContent = shops[shop].name;
+    get('[data-dues]', phone).textContent = `Owes ${rupees(shops[shop].dues)}`;
+    for (const { dataset } of rows) dataset.quantity = '0';
+    showCart();
+    done.hidden = true;
+    get('[data-step="1"]', rows[0]).focus({ preventScroll: true });
+  }
+
+  phone.addEventListener('click', (event) => {
+    const button = (event.target as Element).closest<HTMLElement>('[data-step]');
+    if (button) change(button.closest<HTMLElement>('[data-product]')!, Number(button.dataset.step));
+  });
+  placeButton.addEventListener('click', () => {
+    place();
+    nextButton.focus({ preventScroll: true });
+  });
+  nextButton.addEventListener('click', takeAnother);
+
+  // One short run on first view shows how it works. Any touch or key stops it.
+  const finger = get('[data-finger]');
+  let playing = false;
+
+  async function tap(button: HTMLElement) {
+    const origin = demo.getBoundingClientRect();
+    const target = button.getBoundingClientRect();
+    const at = `translate(${target.left - origin.left + target.width / 2}px, ${target.top - origin.top + target.height / 2}px)`;
+    if (finger.style.transform !== at) {
+      finger.style.transform = at;
+      await wait(520);
+    }
+    if (!playing) return false;
+    button.toggleAttribute('data-pressed', true);
+    finger.animate({ scale: ['1', '0.75', '1'] }, { duration: 240 });
+    await wait(130);
+    button.removeAttribute('data-pressed');
+    return playing;
+  }
+
+  async function play() {
+    playing = true;
+    finger.style.transform = `translate(${phone.offsetWidth * 0.8}px, ${phone.offsetHeight * 0.55}px)`;
+    finger.hidden = false;
+    finger.animate({ opacity: [0, 1] }, { duration: 250 });
+    await wait(700);
+    for (let bags = 0; bags < 2; bags++) {
+      if (!(await tap(get('[data-step="1"]', rows[0])))) return;
+      change(rows[0], 1);
+      await wait(260);
+    }
+    if (!(await tap(placeButton))) return;
+    playing = false;
+    finger.hidden = true;
+    place();
+  }
+
+  function stop() {
+    playing = false;
+    finger.hidden = true;
+  }
+
+  demo.addEventListener('pointerdown', stop, true);
+  demo.addEventListener('keydown', stop, true);
+
+  if (!calm) {
+    // Start when both ends of the order's journey can be seen.
+    const ends = new Set<Element>();
+    const seen = new IntersectionObserver(
+      (entries) => {
+        for (const { target, isIntersecting } of entries) isIntersecting ? ends.add(target) : ends.delete(target);
+        if (ends.size < 2) return;
+        seen.disconnect();
+        play();
+      },
+      { threshold: 0.9 },
+    );
+    seen.observe(placeButton);
+    seen.observe(list.firstElementChild!);
+  }
+</script>

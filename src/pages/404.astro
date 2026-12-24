@@ -1,0 +1,17 @@
+---
+import Button from '../components/ui/Button.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Page not found | Soflyx" description="This page doesn’t exist on soflyx.com." noindex>
+  <section class="wrap py-24 lg:py-36">
+    <h1>Page not found</h1>
+    <p class="mt-6 max-w-[44ch] text-xl leading-normal text-muted">
+      There’s nothing at this address. The link may be old, or the address may have a typo.
+    </p>
+    <div class="mt-8 flex flex-wrap gap-3">
+      <Button href="/">Go to the home page</Button>
+      <Button href="/contact/" variant="secondary">Contact Us</Button>
+    </div>
+  </section>
+</BaseLayout>

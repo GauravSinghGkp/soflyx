@@ -1,0 +1,68 @@
+---
+import ProductList from '../components/about/ProductList.astro';
+import BusinessDetails from '../components/contact/BusinessDetails.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const principles = [
+  {
+    title: 'Start with the daily job',
+    text: 'Every screen has to make a real, everyday task quicker. If a feature doesn’t, it stays out.',
+  },
+  {
+    title: 'Ask for less',
+    text: 'We don’t ask for an account, a permission or personal details unless the app can’t work without them.',
+  },
+  {
+    title: 'Say it plainly',
+    text: 'If an app shows ads or shares data, we say so clearly, in the app and on its store page.',
+  },
+];
+---
+
+<BaseLayout
+  title="About Us | Soflyx"
+  description="Soflyx is a software company in India and the parent company of Dexto, a platform for distributors, and PaisaNote, an expense tracker for Android."
+>
+  <section class="wrap pt-12 pb-20 sm:pt-16 lg:pt-20 lg:pb-28">
+    <h1>About Us</h1>
+    <p class="mt-8 max-w-[44ch] text-2xl leading-snug sm:text-[1.75rem]">
+      Soflyx is the parent company of Dexto and PaisaNote. We design, build and publish our own web platforms, mobile apps
+      and utility tools.
+    </p>
+    <p class="mt-6 max-w-[60ch] text-muted">
+      We’re a software company in India. Dexto is our main product, a platform where a distributor’s owner, office and sales
+      team all work in one place. PaisaNote is for one person and one phone. Each product has its own name, and Soflyx stands
+      behind every one of them.
+    </p>
+  </section>
+
+  <section class="border-t border-line">
+    <div class="wrap grid gap-8 py-20 lg:grid-cols-[1fr_2fr] lg:gap-16 lg:py-28">
+      <h2>Our products</h2>
+      <ProductList />
+    </div>
+  </section>
+
+  <section class="bg-mist">
+    <div class="wrap py-20 lg:py-28">
+      <h2>How we work</h2>
+      <div class="mt-10 grid gap-10 md:grid-cols-3 lg:gap-16">
+        {
+          principles.map(({ title, text }) => (
+            <div>
+              <h3>{title}</h3>
+              <p class="mt-2 text-muted">{text}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap grid gap-8 py-20 lg:grid-cols-[1fr_2fr] lg:gap-16 lg:py-28">
+      <h2>Business details</h2>
+      <BusinessDetails />
+    </div>
+  </section>
+</BaseLayout>

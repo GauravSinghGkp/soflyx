@@ -1,0 +1,17 @@
+---
+import AboutSection from '../components/home/AboutSection.astro';
+import AppsSection from '../components/home/AppsSection.astro';
+import ContactSection from '../components/home/ContactSection.astro';
+import Hero from '../components/home/Hero.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Soflyx | Practical Android and web apps"
+  description="Soflyx is the company behind Dexto, an order, stock and payments platform for distributors, and PaisaNote, an easy expense tracker for Android."
+>
+  <Hero />
+  <AppsSection />
+  <AboutSection />
+  <ContactSection />
+</BaseLayout>

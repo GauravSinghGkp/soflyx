@@ -1,0 +1,140 @@
+---
+/** What each person sees first when they open Dexto. Shops and figures are made up. */
+import { rupees } from '../../utils/rupees';
+
+const money = [
+  { label: 'Sales this month', value: 482300 },
+  { label: 'Collected', value: 391000 },
+  { label: 'Still to collect', value: 116400 },
+];
+const low = [
+  { name: 'Iodised salt 1kg', left: 14 },
+  { name: 'Toor dal 1kg', left: 9 },
+];
+const orders = [
+  { shop: 'Sharma Kirana Store', total: 1790, confirmed: false },
+  { shop: 'Gupta General Store', total: 2212, confirmed: false },
+  { shop: 'Royal Provision', total: 4860, confirmed: true },
+  { shop: 'New Bharat Store', total: 1940, confirmed: true },
+];
+const visits = [
+  { shop: 'Patel Super Mart', dues: 1250 },
+  { shop: 'Khan General Store', dues: 5200 },
+  { shop: 'City Provision', dues: 0 },
+];
+const target = { sold: 160000, goal: 200000 };
+---
+
+<ul class="grid gap-x-6 gap-y-12 md:grid-cols-3 lg:gap-x-8">
+  <li class="role">
+    <div class="view">
+      <div class="card">
+        <dl>
+          {
+            money.map(({ label, value }) => (
+              <div class="row">
+                <dt class="text-muted">{label}</dt>
+                <dd class="text-lg font-semibold tabular-nums">{rupees(value)}</dd>
+              </div>
+            ))
+          }
+        </dl>
+        <p class="mt-4 font-semibold">Running low</p>
+        {
+          low.map(({ name, left }) => (
+            <div class="mt-2">
+              <p class="flex justify-between gap-3">
+                <span class="truncate">{name}</span>
+                <span class="shrink-0 text-warn tabular-nums">{left} left</span>
+              </p>
+              <div class="mt-1 h-1.5 rounded-full bg-dexto-tint">
+                <div class="h-full rounded-full bg-[#d97706]" style={`width:${left}%`} />
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+    <h3>For the owner</h3>
+    <p class="mt-1 text-muted">Money and stock at a glance: what’s sold, what’s collected and who still has to pay.</p>
+  </li>
+
+  <li class="role">
+    <div class="view">
+      <div class="card">
+        <p class="mb-1 font-semibold">Orders to bill and deliver</p>
+        {
+          orders.map(({ shop, total, confirmed }) => (
+            <div class="row">
+              <span class="min-w-0">
+                <span class="block truncate">{shop}</span>
+                <span class="text-muted tabular-nums">{rupees(total)}</span>
+              </span>
+              <span
+                class:list={[
+                  'shrink-0 rounded-md px-2 py-0.5 text-[0.8125rem] font-medium',
+                  confirmed ? 'bg-dexto-tint text-dexto' : 'bg-warn-tint text-warn',
+                ]}
+              >
+                {confirmed ? 'To deliver' : 'To confirm'}
+              </span>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+    <h3>For the office</h3>
+    <p class="mt-1 text-muted">Every order from the field in one list, ready to confirm, bill and send out.</p>
+  </li>
+
+  <li class="role">
+    <div class="view">
+      <div class="card">
+        <p class="font-semibold">Your target this month</p>
+        <p class="mt-2 text-lg font-semibold tabular-nums">
+          {rupees(target.sold)} <span class="text-base font-normal text-muted">of {rupees(target.goal)}</span>
+        </p>
+        <div class="mt-2 h-2 rounded-full bg-dexto-tint">
+          <div class="h-full rounded-full bg-dexto" style={`width:${(target.sold / target.goal) * 100}%`}></div>
+        </div>
+        <p class="mt-5 mb-1 font-semibold">Your shops</p>
+        {
+          visits.map(({ shop, dues }) => (
+            <div class="row">
+              <span class="truncate">{shop}</span>
+              <span class:list={['shrink-0 tabular-nums', dues ? 'text-muted' : 'text-good']}>
+                {dues ? `Owes ${rupees(dues)}` : 'All paid'}
+              </span>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+    <h3>For the sales rep</h3>
+    <p class="mt-1 text-muted">Their own shops, what each one owes, and how close they are to the month’s target.</p>
+  </li>
+</ul>
+
+<style>
+  @reference '../../styles/global.css';
+
+  .role {
+    @apply flex flex-col;
+  }
+
+  .view {
+    @apply mb-5 flex grow flex-col rounded-panel bg-dexto-tint p-5 text-[0.9375rem] leading-snug;
+  }
+
+  .card {
+    @apply grow rounded-xl bg-white p-5 ring-1 ring-ink/10;
+  }
+
+  .row {
+    @apply flex items-center justify-between gap-3 border-b border-line py-2.5 last:border-0;
+  }
+
+  dl > .row:first-child {
+    @apply pt-0;
+  }
+</style>

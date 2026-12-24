@@ -1,0 +1,191 @@
+---
+import { business, emailHref } from '../config/business';
+import { dexto, paisaNote } from '../data/apps';
+import LegalLayout from '../layouts/LegalLayout.astro';
+---
+
+<LegalLayout
+  title="Privacy Policy"
+  description="How Soflyx handles personal data on soflyx.com and in its free Android apps, including PaisaNote."
+  updated="2026-12-24"
+>
+  <div class="summary">
+    <p>
+      <strong>In short:</strong> we don’t sell personal data, and this website has no cookies or analytics. What you record
+      in PaisaNote stays on your phone. Our free apps show ads from Google AdMob, which collects some device and usage data,
+      listed under <a href="#apps">Information collected through our apps</a>.
+    </p>
+  </div>
+
+  <h2 id="who-we-are">Who we are</h2>
+  <p>
+    {business.legalName} (“we”, “us”) is a software company in India. We are responsible for the personal data described in
+    this policy. You can reach us at <a href={emailHref}>{business.email}</a>, and our full
+    contact details are <a href="#contact-us">at the end of this page</a>.
+  </p>
+
+  <h2 id="scope">What this policy covers</h2>
+  <p>
+    This policy covers our website, www.soflyx.com, and the free mobile apps that {business.legalName} publishes on Google
+    Play, including {paisaNote.name}.
+  </p>
+  <p>
+    {paisaNote.name} also has <a href={paisaNote.privacyUrl}>its own privacy policy</a>, with more detail about that app. If
+    the two ever differ, the app’s own policy applies to the app.
+  </p>
+  <p>
+    {dexto.name}, our platform for distribution businesses, is not covered here. Businesses use it to keep records about their
+    customers and staff, so it has its own privacy notice, linked on <a href="https://app.dexto.in/">Dexto’s sign-in page</a>.
+  </p>
+
+  <h2 id="you-give-us">Information you give us</h2>
+  <p>
+    When you email or call us, we receive your name, your email address or phone number, and anything else you choose to
+    include, such as your message, a screenshot or your phone model. We use it to answer you, to fix problems and to keep a
+    record of your request.
+  </p>
+  <p>
+    The contact form on this website opens your own email app with the message filled in. We receive it only if you send it.
+    Please don’t send us passwords, or bank or card details.
+  </p>
+
+  <h2 id="apps">Information collected through our apps</h2>
+  <h3>What you enter in an app</h3>
+  <p>
+    The expenses, income, accounts, budgets and notes you enter in {paisaNote.name} are stored on your phone. They are never
+    sent to us or to advertisers.
+  </p>
+  <h3>Crash reports and statistics</h3>
+  <p>
+    Google Play gives us crash reports, performance data and statistics about our apps, such as the number of installs, app
+    version, device model, Android version and country. We use them to fix crashes and improve the apps. They don’t include
+    your name or email address.
+  </p>
+  <h3>Ads</h3>
+  <p>
+    Our free apps, including {paisaNote.name}, show ads from Google AdMob. When ads load, Google’s ads software in the app
+    automatically collects this data and shares it with Google:
+  </p>
+  <table>
+    <thead>
+      <tr><th scope="col">Data</th><th scope="col">What it includes</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row">Approximate location</th>
+        <td>Your IP address, which can be used to estimate your general location. Not your exact GPS location.</td>
+      </tr>
+      <tr>
+        <th scope="row">App activity</th>
+        <td>App launches, taps, and views of ads and videos.</td>
+      </tr>
+      <tr>
+        <th scope="row">Diagnostics</th>
+        <td>Crash logs, app launch time, hang rate and energy use.</td>
+      </tr>
+      <tr>
+        <th scope="row">Identifiers</th>
+        <td>
+          The Android advertising ID, the app set ID and, where it applies, other identifiers related to accounts signed in on
+          the device.
+        </td>
+      </tr>
+    </tbody>
+  </table>
+  <p>Google uses this data for advertising, analytics and preventing fraud. It is encrypted in transit.</p>
+
+  <h2 id="website">Information collected by this website</h2>
+  <p>
+    This website doesn’t use cookies, analytics or advertising. It is hosted on Netlify, which logs each visit, including
+    your IP address and browser type, to run the site and keep it secure.
+  </p>
+
+  <h2 id="third-parties">Third-party services</h2>
+  <p>These services handle data as described above, under their own privacy policies:</p>
+  <table>
+    <thead>
+      <tr><th scope="col">Service</th><th scope="col">What it does</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row">Google Play and Google Play services</th>
+        <td>
+          Downloads, updates, ratings and crash reports for our apps.{' '}
+          <a href="https://policies.google.com/privacy">Google Privacy Policy</a>
+        </td>
+      </tr>
+      <tr>
+        <th scope="row">Google AdMob</th>
+        <td>
+          Ads in our free apps.{' '}
+          <a href="https://policies.google.com/technologies/partner-sites">How Google uses information from apps</a>
+        </td>
+      </tr>
+      <tr>
+        <th scope="row">Netlify</th>
+        <td>
+          Hosts this website.{' '}
+          <a href="https://www.netlify.com/privacy/">Netlify Privacy Statement</a>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2 id="sharing">When we share information</h2>
+  <p>We don’t sell personal data. We share it only:</p>
+  <ul>
+    <li>with the services listed above, for the purposes described there;</li>
+    <li>with our email provider, which delivers and stores the messages you send us;</li>
+    <li>when the law requires it.</li>
+  </ul>
+  <p>Google and Netlify may process data on servers outside India.</p>
+
+  <h2 id="security">How we protect information</h2>
+  <p>
+    Only the people who answer support requests can read your messages. Your {paisaNote.name} records stay on your phone,
+    protected by its own security and by the app’s fingerprint or face lock if you turn it on. No system is completely
+    secure, so if you think something is wrong, please tell us straight away.
+  </p>
+
+  <h2 id="retention">How long information is kept</h2>
+  <ul>
+    <li>
+      <strong>Messages to us:</strong> for as long as we need them to help you and to meet our legal obligations. You can ask
+      us to delete them sooner.
+    </li>
+    <li>
+      <strong>What you enter in {paisaNote.name}:</strong> until you delete it in the app, clear the app’s storage or uninstall
+      the app. Backups and exports stay where you saved them until you delete them.
+    </li>
+    <li><strong>Data collected by Google and Netlify:</strong> for as long as their own policies say.</li>
+  </ul>
+
+  <h2 id="choices">Your choices and rights</h2>
+  <ul>
+    <li>
+      <strong>Your data:</strong> you can ask us for a copy of the personal data we hold about you, or ask us to correct or
+      delete it. Email <a href={emailHref}>{business.email}</a> from the address you used to contact us.
+    </li>
+    <li>
+      <strong>Ads:</strong> you can delete or reset your advertising ID in your phone’s settings, usually under Settings,
+      Google, Ads. Ads are then no longer personalised with it. In the European Economic Area, the UK and Switzerland, the app
+      asks for your consent before it uses personalised ads.
+    </li>
+    <li>
+      <strong>Your legal rights:</strong> laws such as India’s Digital Personal Data Protection Act or the EU’s GDPR may give
+      you further rights, including the right to complain to a data protection authority.
+    </li>
+  </ul>
+
+  <h2 id="children">Children</h2>
+  <p>
+    Our website and apps are not directed at children under 13, and we don’t knowingly collect their personal data. If you
+    think a child has sent us personal data, email us and we will delete it.
+  </p>
+
+  <h2 id="changes">Changes to this policy</h2>
+  <p>
+    We will update this page when our apps or the law change, and change the date at the top. If a change affects how an app
+    handles your data, we will also mention it in the app’s release notes on Google Play.
+  </p>
+</LegalLayout>

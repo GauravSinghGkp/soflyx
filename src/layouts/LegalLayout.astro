@@ -1,0 +1,122 @@
+---
+/** Shared layout for the legal pages. The contents list is built from each <h2 id="…">. */
+import BusinessDetails from '../components/contact/BusinessDetails.astro';
+import BaseLayout from './BaseLayout.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  /** ISO date, shown at the top of the page */
+  updated: string;
+}
+const { title, description, updated } = Astro.props;
+
+const body = await Astro.slots.render('default');
+const contents = [...body.matchAll(/<h2 id="([^"]+)"[^>]*>([\s\S]*?)<\/h2>/g)].map(([, id, text]) => ({ id, text }));
+const updatedText = new Date(updated).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+---
+
+<BaseLayout title={`${title} | Soflyx`} description={description}>
+  <div class="wrap pt-12 pb-20 sm:pt-16 lg:pt-20 lg:pb-28">
+    <h1>{title}</h1>
+    <p class="mt-5 text-muted">Last updated: <time datetime={updated}>{updatedText}</time></p>
+
+    <div class="mt-12 grid gap-12 lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-20">
+      <nav aria-label="On this page" class="lg:sticky lg:top-28 lg:self-start">
+        <ol class="contents-list">
+          {
+            contents.map(({ id, text }) => (
+              <li>
+                <a href={`#${id}`} set:html={text} />
+              </li>
+            ))
+          }
+          <li><a href="#contact-us">Contact us</a></li>
+        </ol>
+      </nav>
+
+      <div class="legal max-w-[68ch]">
+        <Fragment set:html={body} />
+        <h2 id="contact-us">Contact us</h2>
+        <p>For any question about this page, write to us or call:</p>
+        <BusinessDetails />
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<style is:global>
+  @reference '../styles/global.css';
+
+  .contents-list {
+    counter-reset: item;
+    @apply space-y-2 text-base;
+  }
+
+  .contents-list li {
+    counter-increment: item;
+    @apply flex gap-2;
+  }
+
+  .contents-list li::before {
+    content: counter(item) '.';
+    @apply w-6 shrink-0 text-right text-muted tabular-nums;
+  }
+
+  .contents-list a {
+    @apply underline-offset-4 hover:text-emerald hover:underline;
+  }
+
+  .legal {
+    counter-reset: section;
+  }
+
+  .legal h2 {
+    counter-increment: section;
+    @apply mt-14 mb-4 text-[1.625rem] leading-tight first:mt-0;
+  }
+
+  .legal h2::before {
+    content: counter(section) '. ';
+  }
+
+  .legal h3 {
+    @apply mt-8 mb-2 text-xl;
+  }
+
+  .legal > p,
+  .legal > ul {
+    @apply mb-4;
+  }
+
+  .legal > ul {
+    @apply list-disc space-y-2 pl-6 marker:text-emerald;
+  }
+
+  .legal p a,
+  .legal li a,
+  .legal td a {
+    @apply link;
+  }
+
+  .legal .summary {
+    @apply mb-12 rounded-control bg-mist p-6;
+  }
+
+  .legal table {
+    @apply my-6 w-full border-collapse text-left text-[1.0625rem];
+  }
+
+  .legal th,
+  .legal td {
+    @apply border-b border-line py-3 pr-4 align-top;
+  }
+
+  .legal th {
+    @apply font-semibold;
+  }
+
+  .legal tbody th {
+    @apply w-[34%];
+  }
+</style>

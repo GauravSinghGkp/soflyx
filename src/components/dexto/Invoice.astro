@@ -1,0 +1,97 @@
+---
+/** The invoice Dexto makes for an order. It follows the orders placed in OrderDemo on the same page. */
+import { rupees } from '../../utils/rupees';
+import { distributor, firstOrder, totalOf } from './sample';
+
+const { invoice, shop, dues, lines } = firstOrder;
+const total = totalOf(lines);
+---
+
+<div class="rounded-t-xl bg-white px-5 pt-6 pb-7 ring-1 ring-ink/10 sm:px-8 sm:pt-8" data-invoice>
+  <div class="flex items-start justify-between gap-6">
+    <p class="text-xl leading-tight font-semibold sm:text-2xl">{distributor}</p>
+    <p class="text-right text-base leading-snug whitespace-nowrap">
+      <span class="block font-semibold">Invoice</span>
+      <span class="text-muted" data-number>{invoice}</span>
+    </p>
+  </div>
+  <p class="mt-6 text-base leading-snug">
+    <span class="block text-muted">Billed to</span>
+    <span class="font-semibold" data-shop>{shop}</span>
+  </p>
+
+  <table class="mt-6 w-full text-base">
+    <thead>
+      <tr>
+        <th scope="col">Item</th>
+        <th scope="col">Qty</th>
+        <th scope="col" class="max-sm:hidden">Rate</th>
+        <th scope="col">Amount</th>
+      </tr>
+    </thead>
+    <tbody data-lines>
+      {
+        lines.map(({ name, price, quantity }) => (
+          <tr>
+            <td>{name}</td>
+            <td>{quantity}</td>
+            <td class="max-sm:hidden">{rupees(price)}</td>
+            <td>{rupees(price * quantity)}</td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+
+  <dl class="mt-5 space-y-1.5 text-base">
+    <div class="text-xl font-semibold"><dt>Total</dt><dd data-total>{rupees(total)}</dd></div>
+    <div class="text-muted"><dt>Owed from before</dt><dd data-before>{rupees(dues)}</dd></div>
+    <div class="font-semibold text-dexto"><dt>Owed now</dt><dd data-now>{rupees(dues + total)}</dd></div>
+  </dl>
+</div>
+
+<style>
+  @reference '../../styles/global.css';
+
+  th {
+    @apply border-b border-line pb-2 text-right font-medium text-muted first:text-left;
+  }
+
+  td {
+    @apply border-b border-line py-2.5 pl-3 text-right tabular-nums first:pl-0 first:text-left;
+  }
+
+  dl > div {
+    @apply flex items-baseline justify-between gap-4 tabular-nums;
+  }
+</style>
+
+<script>
+  import { rupees } from '../../utils/rupees';
+  import { totalOf, type Order } from './sample';
+
+  const sheet = document.querySelector<HTMLElement>('[data-invoice]')!;
+  const show = (part: string, text: string) => (sheet.querySelector(`[data-${part}]`)!.textContent = text);
+
+  document.addEventListener('dexto:order', (event) => {
+    const { invoice, shop, dues, lines } = (event as CustomEvent<Order>).detail;
+    const total = totalOf(lines);
+    show('number', invoice);
+    show('shop', shop);
+    show('total', rupees(total));
+    show('before', rupees(dues));
+    show('now', rupees(dues + total));
+
+    const body = sheet.querySelector('[data-lines]')!;
+    const row = body.firstElementChild!;
+    body.replaceChildren(
+      ...lines.map(({ name, price, quantity }) => {
+        const line = row.cloneNode(true) as HTMLElement;
+        [name, String(quantity), rupees(price), rupees(price * quantity)].forEach(
+          (text, column) => (line.children[column].textContent = text),
+        );
+        return line;
+      }),
+    );
+  });
+</script>
