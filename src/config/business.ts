@@ -14,13 +14,12 @@ export const business = {
   phone: '+91-9120096733',
   hours: 'Mon–Sat, 10:00 AM – 6:00 PM IST',
 
-  // TODO: fill in all four from the Udyam certificate. Until then the live site
-  // leaves the address out, and `npm run dev` shows a yellow reminder instead.
+  // As registered on Udyam. Keep it the same on Dun & Bradstreet and Google Play.
   address: {
-    street: '',
-    city: '',
-    state: '',
-    pin: '',
+    street: 'Chhawani Tola, Jangal Ekla No-2, Gulariha',
+    city: 'Gorakhpur',
+    state: 'Uttar Pradesh',
+    pin: '273013',
     country: 'India',
   },
 };
